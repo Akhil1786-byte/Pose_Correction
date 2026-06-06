@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AI Exercise Analyzer</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#0f172a;
+    font-family:Arial,sans-serif;
+    color:white;
+}
+
+.container{
+    width:900px;
+    margin:50px auto;
+}
+
+.card{
+    background:#1e293b;
+    padding:30px;
+    border-radius:15px;
+    text-align:center;
+}
+
+h1{
+    color:#22c55e;
+    margin-bottom:25px;
+}
+
+input[type=file]{
+    margin:20px;
+    color:white;
+}
+
+button{
+    background:#22c55e;
+    border:none;
+    color:white;
+    padding:12px 30px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+#status{
+    margin-top:20px;
+    font-size:18px;
+}
+
+#exercise{
+    margin-top:20px;
+    color:#38bdf8;
+}
+
+video{
+    width:100%;
+    margin-top:20px;
+    border-radius:10px;
+}
+
+.hidden{
+    display:none;
+}
+
+.loader{
+    width:40px;
+    height:40px;
+    border:4px solid white;
+    border-top:4px solid #22c55e;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+    margin:20px auto;
+}
+
+@keyframes spin{
+    from{
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>🏋 AI Exercise Analyzer</h1>
+
+        <form id="uploadForm">
+
+            <input
+                type="file"
+                id="videoInput"
+                accept="video/*"
+                required
+            >
+
+            <br>
+
+            <button type="submit">
+                Analyze Video
+            </button>
+
+        </form>
+
+        <div id="status"></div>
+
+        <div
+            id="loader"
+            class="loader hidden">
+        </div>
+
+        <h2 id="exercise"></h2>
+
+        <video
+            id="resultVideo"
+            controls
+            class="hidden">
+        </video>
+
+    </div>
+
+</div>
+
+<script>
+
+const form =
+    document.getElementById(
+        "uploadForm"
+    );
+
+form.addEventListener(
+    "submit",
+    async function(e){
+
+        e.preventDefault();
+
+        const file =
+            document.getElementById(
+                "videoInput"
+            ).files[0];
+
+        if(!file){
+
+            alert(
+                "Select a video"
+            );
+
+            return;
+        }
+
+        const formData =
+            new FormData();
+
+        formData.append(
+            "video",
+            file
+        );
+
+        document.getElementById(
+            "loader"
+        ).classList.remove(
+            "hidden"
+        );
+
+        document.getElementById(
+            "status"
+        ).innerHTML =
+            "Processing video...";
+
+        try{
+
+            const response =
+                await fetch(
+                    "/upload",
+                    {
+                        method:"POST",
+                        body:formData
+                    }
+                );
+
+            const data =
+                await response.json();
+
+            document.getElementById(
+                "loader"
+            ).classList.add(
+                "hidden"
+            );
+
+            document.getElementById(
+                "status"
+            ).innerHTML =
+                "Processing Complete";
+
+            document.getElementById(
+                "exercise"
+            ).innerHTML =
+                "Detected Exercise: "
+                + data.exercise;
+
+            const video =
+                document.getElementById(
+                    "resultVideo"
+                );
+
+            video.src =
+                "/video/" +
+                data.video;
+            video.load();
+
+            video.classList.remove(
+                "hidden"
+            );
+            
+            video.load();
+            
+            video.play().catch(err => {
+                console.log(err);
+        });
+
+        }
+        catch(error){
+
+            document.getElementById(
+                "loader"
+            ).classList.add(
+                "hidden"
+            );
+
+            document.getElementById(
+                "status"
+            ).innerHTML =
+                "Error Processing Video";
+
+            console.log(error);
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
